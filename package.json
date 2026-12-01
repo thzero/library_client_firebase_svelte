@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@thzero/library_client_firebase": "^0.19",
-    "firebase": "^10.7.1"
+    "firebase": "^13.4.0"
   },
   "peerDependencies": {
     "@thzero/library_client": "^0.19",
