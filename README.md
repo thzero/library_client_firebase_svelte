@@ -19,7 +19,7 @@ Svelte integration for [library_client_firebase](https://github.com/thzero/libra
 npm install @thzero/library_client_firebase_svelte
 ```
 
-It installs `@thzero/library_client_firebase` and `firebase`, and requires `@thzero/library_client`, `@thzero/library_client_svelte` and `@thzero/library_common` as peers. Set up Firebase and the configuration as described in [library_client_firebase](https://github.com/thzero/library_client_firebase#firebase-setup), and register its authentication service.
+It installs `@thzero/library_client_firebase`, which brings in `firebase`, and requires `@thzero/library_client`, `@thzero/library_client_svelte` and `@thzero/library_common` as peers. Set up Firebase and the configuration as described in [library_client_firebase](https://github.com/thzero/library_client_firebase#firebase-setup), and register its authentication service.
 
 ## Usage
 
@@ -46,7 +46,23 @@ const routes = {
 };
 ```
 
-`requiresAuth` passes when the user is signed in. The router's `conditionsFailed` event decides where to send a user who fails it. Role checks are not wired in; call the authentication service's `resolveAuthorization` from a condition of your own if a route needs them.
+`requiresAuth` passes when the user is signed in. The router's `conditionsFailed` event decides where to send a user who fails it.
+
+A route that needs roles uses `requiresRoles`, with the roles in the route's `userData`, as the Vue starter reads them from the route's `meta`:
+
+```js
+import { requiresRoles } from '@thzero/library_client_firebase_svelte/boot/starter';
+
+const routes = {
+	'/admin': wrap({
+		component: Admin,
+		userData: { requiresAuthRoles: [ 'admin' ], requiresAuthLogical: 'or' },
+		conditions: [ requiresRoles ]
+	})
+};
+```
+
+`requiresRoles` passes when the user is signed in and the authentication service's `resolveAuthorization` accepts the roles. `requiresAuthLogical` is used only with roles; without roles it only requires a signed in user.
 
 ## Development
 
@@ -56,7 +72,7 @@ npm test
 npm run lint
 ```
 
-Tests use [Vitest](https://vitest.dev); the `test` folder and the configuration files are not published. Installing currently needs `npm install --force`, until `@thzero/library_client_firebase` is published with `@thzero/library_common ^0.19`.
+Tests use [Vitest](https://vitest.dev); the `test` folder and the configuration files are not published.
 
 ## License
 
